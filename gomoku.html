@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>五子棋游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 1200px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-top: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+            width: 100%;
+        }
+        
+        .board-container {
+            position: relative;
+            flex-shrink: 0;
+        }
+        
+        #game-board {
+            display: grid;
+            grid-template-columns: repeat(15, 1fr);
+            grid-template-rows: repeat(15, 1fr);
+            width: 600px;
+            height: 600px;
+            background-color: #e6b87c;
+            border: 3px solid #8b4513;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .cell {
+            position: relative;
+            border-right: 1px solid #8b4513;
+            border-bottom: 1px solid #8b4513;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .cell:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .cell:nth-child(15n) {
+            border-right: none;
+        }
+        
+        .cell:nth-child(n+211) {
+            border-bottom: none;
+        }
+        
+        .piece {
+            position: absolute;
+            width: 85%;
+            height: 85%;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+        
+        .black-piece {
+            background: radial-gradient(circle at 30% 30%, #666, #000);
+        }
+        
+        .white-piece {
+            background: radial-gradient(circle at 30% 30%, #fff, #ccc);
+        }
+        
+        .info-panel {
+            flex: 1;
+            min-width: 300px;
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .current-player {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            border-radius: 10px;
+            background-color: #fff;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .player-indicator {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .player-piece {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+        }
+        
+        .player-black {
+            background: radial-gradient(circle at 30% 30%, #666, #000);
+        }
+        
+        .player-white {
+            background: radial-gradient(circle at 30% 30%, #fff, #ccc);
+        }
+        
+        .player-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .black-turn .player-black {
+            box-shadow: 0 0 0 3px #3498db;
+        }
+        
+        .white-turn .player-white {
+            box-shadow: 0 0 0 3px #3498db;
+        }
+        
+        .game-status {
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2c3e50;
+        }
+        
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        button {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .new-game-btn {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .new-game-btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .undo-btn {
+            background-color: #f39c12;
+            color: white;
+        }
+        
+        .undo-btn:hover {
+            background-color: #e67e22;
+            transform: translateY(-2px);
+        }
+        
+        .reset-btn {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .reset-btn:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+        }
+        
+        .game-rules {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .game-rules h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .game-rules ul {
+            padding-left: 20px;
+            color: #555;
+            line-height: 1.6;
+        }
+        
+        .game-rules li {
+            margin-bottom: 8px;
+        }
+        
+        .winning-message {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            color: white;
+            font-size: 3rem;
+            text-align: center;
+            display: none;
+        }
+        
+        .winning-text {
+            margin-bottom: 30px;
+            font-weight: bold;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+        
+        .winning-piece {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin-bottom: 30px;
+        }
+        
+        .close-message {
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            background-color: #3498db;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .close-message:hover {
+            background-color: #2980b9;
+        }
+        
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            width: 100%;
+        }
+        
+        @media (max-width: 1100px) {
+            .game-area {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .info-panel {
+                width: 100%;
+                max-width: 600px;
+            }
+        }
+        
+        @media (max-width: 650px) {
+            #game-board {
+                width: 400px;
+                height: 400px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+        
+        @media (max-width: 450px) {
+            #game-board {
+                width: 320px;
+                height: 320px;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>五子棋游戏</h1>
+            <p class="subtitle">黑棋先行，先连成五子者获胜</p>
+        </header>
+        
+        <div class="game-area">
+            <div class="board-container">
+                <div id="game-board"></div>
+            </div>
+            
+            <div class="info-panel">
+                <div class="current-player black-turn" id="current-player">
+                    <div class="player-indicator">
+                        <div class="player-piece player-black"></div>
+                        <div class="player-text">黑棋回合</div>
+                    </div>
+                </div>
+                
+                <div class="game-status" id="game-status">
+                    游戏进行中，黑棋先行
+                </div>
+                
+                <div class="controls">
+                    <button class="new-game-btn" id="new-game">
+                        <span>新游戏</span>
+                    </button>
+                    <button class="undo-btn" id="undo">
+                        <span>悔棋</span>
+                    </button>
+                    <button class="reset-btn" id="reset">
+                        <span>重置棋盘</span>
+                    </button>
+                </div>
+                
+                <div class="game-rules">
+                    <h3>游戏规则</h3>
+                    <ul>
+                        <li>黑棋先行，双方轮流在棋盘上放置棋子</li>
+                        <li>先在横、竖、斜任意方向连成五子者获胜</li>
+                        <li>棋盘大小为15×15，棋子放在交叉点上</li>
+                        <li>点击"悔棋"可以撤销上一步操作</li>
+                        <li>点击"新游戏"可以开始新的一局</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>五子棋游戏 - 专为Mac优化 | 使用HTML5、CSS3和JavaScript开发</p>
+        </footer>
+    </div>
+    
+    <div class="winning-message" id="winning-message">
+        <div class="winning-piece" id="winning-piece"></div>
+        <div class="winning-text" id="winning-text"></div>
+        <button class="close-message" id="close-message">开始新游戏</button>
+    </div>
+
+    <script>
+        // 游戏状态变量
+        let board = []; // 棋盘状态数组
+        let currentPlayer = 'black'; // 当前玩家，black或white
+        let gameOver = false; // 游戏是否结束
+        let moveHistory = []; // 落子历史记录
+        const boardSize = 15; // 棋盘大小 15x15
+        
+        // DOM元素
+        const gameBoard = document.getElementById('game-board');
+        const currentPlayerElement = document.getElementById('current-player');
+        const gameStatusElement = document.getElementById('game-status');
+        const newGameButton = document.getElementById('new-game');
+        const undoButton = document.getElementById('undo');
+        const resetButton = document.getElementById('reset');
+        const winningMessage = document.getElementById('winning-message');
+        const winningText = document.getElementById('winning-text');
+        const winningPiece = document.getElementById('winning-piece');
+        const closeMessageButton = document.getElementById('close-message');
+        
+        // 初始化棋盘
+        function initBoard() {
+            // 清空棋盘
+            gameBoard.innerHTML = '';
+            board = [];
+            moveHistory = [];
+            currentPlayer = 'black';
+            gameOver = false;
+            
+            // 更新UI
+            updatePlayerIndicator();
+            gameStatusElement.textContent = '游戏进行中，黑棋先行';
+            
+            // 创建棋盘格子
+            for (let row = 0; row < boardSize; row++) {
+                board[row] = [];
+                for (let col = 0; col < boardSize; col++) {
+                    board[row][col] = null; // 空位置
+                    
+                    // 创建格子元素
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+                    
+                    // 添加点击事件
+                    cell.addEventListener('click', () => makeMove(row, col));
+                    
+                    gameBoard.appendChild(cell);
+                }
+            }
+        }
+        
+        // 更新当前玩家指示器
+        function updatePlayerIndicator() {
+            currentPlayerElement.className = `current-player ${currentPlayer}-turn`;
+            const playerText = currentPlayerElement.querySelector('.player-text');
+            playerText.textContent = currentPlayer === 'black' ? '黑棋回合' : '白棋回合';
+        }
+        
+        // 落子
+        function makeMove(row, col) {
+            // 如果游戏结束或该位置已有棋子，则不允许落子
+            if (gameOver || board[row][col] !== null) {
+                return;
+            }
+            
+            // 记录落子
+            board[row][col] = currentPlayer;
+            moveHistory.push({row, col, player: currentPlayer});
+            
+            // 在棋盘上显示棋子
+            const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
+            const piece = document.createElement('div');
+            piece.className = `piece ${currentPlayer}-piece`;
+            cell.appendChild(piece);
+            
+            // 检查是否获胜
+            if (checkWin(row, col)) {
+                gameOver = true;
+                const winner = currentPlayer === 'black' ? '黑棋' : '白棋';
+                gameStatusElement.textContent = `${winner}获胜！`;
+                showWinningMessage(winner);
+                return;
+            }
+            
+            // 检查是否平局（棋盘已满）
+            if (isBoardFull()) {
+                gameOver = true;
+                gameStatusElement.textContent = '平局！棋盘已满';
+                showWinningMessage('平局');
+                return;
+            }
+            
+            // 切换玩家
+            currentPlayer = currentPlayer === 'black' ? 'white' : 'black';
+            updatePlayerIndicator();
+        }
+        
+        // 检查是否获胜
+        function checkWin(row, col) {
+            const player = board[row][col];
+            
+            // 检查方向：水平、垂直、对角线（左上到右下）、反对角线（右上到左下）
+            const directions = [
+                [0, 1],  // 水平
+                [1, 0],  // 垂直
+                [1, 1],  // 对角线
+                [1, -1]  // 反对角线
+            ];
+            
+            for (const [dx, dy] of directions) {
+                let count = 1; // 当前位置已经有一个棋子
+                
+                // 正向检查
+                for (let i = 1; i < 5; i++) {
+                    const newRow = row + i * dx;
+                    const newCol = col + i * dy;
+                    
+                    if (
+                        newRow >= 0 && newRow < boardSize &&
+                        newCol >= 0 && newCol < boardSize &&
+                        board[newRow][newCol] === player
+                    ) {
+                        count++;
+                    } else {
+                        break;
+                    }
+                }
+                
+                // 反向检查
+                for (let i = 1; i < 5; i++) {
+                    const newRow = row - i * dx;
+                    const newCol = col - i * dy;
+                    
+                    if (
+                        newRow >= 0 && newRow < boardSize &&
+                        newCol >= 0 && newCol < boardSize &&
+                        board[newRow][newCol] === player
+                    ) {
+                        count++;
+                    } else {
+                        break;
+                    }
+                }
+                
+                // 如果连成五子或以上，则获胜
+                if (count >= 5) {
+                    return true;
+                }
+            }
+            
+            return false;
+        }
+        
+        // 检查棋盘是否已满
+        function isBoardFull() {
+            for (let row = 0; row < boardSize; row++) {
+                for (let col = 0; col < boardSize; col++) {
+                    if (board[row][col] === null) {
+                        return false;
+                    }
+                }
